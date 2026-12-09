@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chief Nourishment Office · Service Calculator</title>
+<meta name="description" content="Feeding a baby is a full-time job. Calculate your hours of service and receive your Certificate of Service. Every feed counts.">
+<meta property="og:title" content="The Chief Nourishment Office">
+<meta property="og:description" content="Feeding a baby is a full-time job. Calculate your hours of service and receive your Certificate of Service.">
+<meta property="og:url" content="https://chiefnourishmentoffice.com/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..900,0..100;1,9..144,300..900,0..100&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+<style>
+  :root {
+    --plum: #542B3B; --plum-deep: #3A1D29; --cream: #F5EBDD; --paper: #FBF6EE;
+    --gold: #C7A66A; --gold-deep: #8C6A2E; --line: #E3D5C3; --ink: #2E1A22; --muted: #6E5A60;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font-family: 'DM Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.55; }
+  .serif { font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 30, 'opsz' 144; }
+  .caps { text-transform: uppercase; letter-spacing: 0.18em; font-weight: 700; font-size: 13px; }
+  a { color: var(--plum); }
+
+  header.top { background: var(--plum-deep); color: var(--cream); padding: 72px 24px 88px; text-align: center; }
+  header.top .caps { color: var(--gold); }
+  header.top h1 { margin: 18px auto 16px; font-weight: 400; font-size: clamp(38px, 6vw, 64px); line-height: 1.05; max-width: 820px; letter-spacing: -0.01em; }
+  header.top p.lede { margin: 0 auto; max-width: 600px; font-size: 19px; color: #EADCCB; }
+  .rule { width: 72px; height: 1px; background: var(--gold); margin: 24px auto 0; }
+
+  main { max-width: 1040px; margin: -48px auto 0; padding: 0 20px 96px; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 20px; padding: clamp(24px, 4vw, 44px); }
+  .card + .card, .card + section, section + .card { margin-top: 28px; }
+  h2 { margin: 0 0 8px; font-weight: 400; font-size: 32px; line-height: 1.15; }
+  .sub { margin: 0 0 28px; color: var(--muted); }
+
+  form { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px 24px; }
+  label { display: flex; flex-direction: column; gap: 8px; font-weight: 600; font-size: 15px; }
+  label small { font-weight: 400; color: var(--muted); font-size: 13px; }
+  input, select { font: inherit; font-size: 17px; padding: 13px 14px; border-radius: 12px; border: 1px solid #D5C4B0; background: #fff; color: var(--ink); width: 100%; }
+  input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .check { flex-direction: row; align-items: center; gap: 10px; font-weight: 500; }
+  .check input { width: 20px; height: 20px; padding: 0; accent-color: var(--plum); }
+  fieldset { grid-column: 1 / -1; border: 0; padding: 0; margin: 0; }
+  legend { font-weight: 600; font-size: 15px; margin-bottom: 10px; }
+  .methods { display: flex; flex-wrap: wrap; gap: 10px; }
+  .methods label { flex-direction: row; align-items: center; gap: 8px; font-weight: 500; padding: 10px 16px; border: 1px solid #D5C4B0; border-radius: 999px; background: #fff; cursor: pointer; }
+  .methods input { width: 18px; height: 18px; padding: 0; accent-color: var(--plum); }
+  .methods label:has(input:checked) { background: var(--plum); color: var(--cream); border-color: var(--plum); }
+  .full { grid-column: 1 / -1; }
+  button { font: inherit; font-weight: 700; font-size: 17px; padding: 16px 28px; border-radius: 999px; border: 0; cursor: pointer; }
+  .primary { background: var(--plum); color: var(--cream); }
+  .primary:hover { background: var(--plum-deep); }
+  .ghost { background: transparent; color: var(--plum); border: 1.5px solid var(--plum); }
+  .note { color: var(--muted); font-size: 14px; margin: 0; }
+
+  #results[hidden] { display: none; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin: 8px 0 12px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .stat b { display: block; font-family: 'Fraunces', Georgia, serif; font-weight: 400; font-size: 42px; line-height: 1; color: var(--plum); font-variant-numeric: tabular-nums; }
+  .stat span { display: block; margin-top: 8px; font-size: 15px; color: var(--muted); }
+
+  /* Certificate */
+  .cert-wrap { display: flex; justify-content: center; }
+  .cert { width: 100%; max-width: 900px; aspect-ratio: 1.414 / 1; background: #FFFCF6; color: var(--plum-deep); position: relative; padding: 5.5% 7%; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between; container-type: inline-size; box-shadow: 0 2px 30px rgba(58,29,41,0.10); }
+  .cert::before { content: ""; position: absolute; inset: 2.2%; border: 2px solid var(--gold); pointer-events: none; }
+  .cert::after { content: ""; position: absolute; inset: 3.1%; border: 0.5px solid var(--gold); pointer-events: none; }
+  .cert .c-org { font-size: 1.7cqw; letter-spacing: 0.32em; text-transform: uppercase; font-weight: 700; color: var(--gold-deep); }
+  .cert .c-title { font-family: 'Fraunces', Georgia, serif; font-weight: 400; font-size: 5.2cqw; line-height: 1.05; margin-top: 0.6cqw; }
+  .cert .c-body { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 1.9cqw; line-height: 1.45; max-width: 92%; }
+  .cert .c-name { font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: 5.6cqw; line-height: 1.1; border-bottom: 1px solid var(--gold); padding: 0 4% 0.6cqw; margin: 0.6cqw 0 1.2cqw; }
+  .cert .c-role { font-size: 1.6cqw; letter-spacing: 0.26em; text-transform: uppercase; font-weight: 700; }
+  .cert .c-ledger { display: flex; gap: 4.5cqw; justify-content: center; margin-top: 1.4cqw; }
+  .cert .c-ledger div { font-size: 1.35cqw; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .cert .c-ledger b { display: block; font-family: 'Fraunces', Georgia, serif; font-weight: 500; font-size: 3cqw; letter-spacing: 0; color: var(--plum-deep); text-transform: none; }
+  .cert .c-foot { width: 100%; display: flex; align-items: flex-end; justify-content: space-between; }
+  .cert .c-sign { width: 28%; font-size: 1.3cqw; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--plum-deep); padding-top: 0.6cqw; }
+  .cert .c-seal { width: 15cqw; height: 15cqw; }
+  .cert .c-motto { font-family: 'Fraunces', Georgia, serif; font-style: italic; font-size: 1.6cqw; color: var(--gold-deep); }
+
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  textarea { width: 100%; min-height: 330px; font: inherit; font-size: 15px; line-height: 1.55; padding: 16px; border-radius: 12px; border: 1px solid #D5C4B0; background: #fff; color: var(--ink); resize: vertical; }
+  .copied { color: var(--gold-deep); font-weight: 700; align-self: center; }
+
+  .nectarr { background: var(--plum); color: var(--cream); border-radius: 20px; padding: clamp(24px, 4vw, 44px); display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; margin-top: 28px; }
+  .nectarr h2 { color: var(--cream); }
+  .nectarr p { margin: 0; color: #EADCCB; max-width: 560px; }
+  .nectarr a { background: var(--gold); color: var(--plum-deep); text-decoration: none; font-weight: 700; padding: 16px 26px; border-radius: 999px; }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 24px 48px; }
+
+  @media print {
+    @page { size: A4 landscape; margin: 0; }
+    body { background: #fff; }
+    body > *:not(main), main > *:not(#results), #results > *:not(.cert-card) { display: none !important; }
+    main { margin: 0; padding: 0; max-width: none; }
+    .cert-card { border: 0; padding: 0; background: none; }
+    .cert-card > *:not(.cert-wrap) { display: none !important; }
+    .cert { max-width: none; width: 297mm; height: 210mm; aspect-ratio: auto; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <p class="caps">The Chief Nourishment Office</p>
+  <h1 class="serif">Feeding a baby is a full-time job. It's time it showed up on your record.</h1>
+  <p class="lede">Breast, bottle, pump, formula, donor milk or all of the above: every feed counts. Calculate your hours of service and receive your Certificate of Service.</p>
+  <div class="rule"></div>
+</header>
+
+<main>
+  <div class="card">
+    <h2 class="serif">Your record of service</h2>
+    <p class="sub">Rough numbers are fine. You can always come back and adjust.</p>
+    <form id="f" novalidate>
+      <label>Your name, as it should appear
+        <input id="name" type="text" autocomplete="name" placeholder="e.g. Maria Hoffmann" required>
+      </label>
+      <label>Baby's name <small>optional, not printed on the certificate</small>
+        <input id="baby" type="text" placeholder="Optional">
+      </label>
+      <label>Start date
+        <input id="start" type="date" required>
+      </label>
+      <label>End date
+        <input id="end" type="date">
+        <span class="check" style="display:flex"><input id="ongoing" type="checkbox"> <span>Still in office</span></span>
+      </label>
+
+      <fieldset>
+        <legend>How you fed <small style="font-weight:400;color:var(--muted)">(choose all that apply)</small></legend>
+        <div class="methods">
+          <label><input type="checkbox" name="m" value="Breastfeeding"> Breastfeeding</label>
+          <label><input type="checkbox" name="m" value="Pumping"> Pumping</label>
+          <label><input type="checkbox" name="m" value="Formula"> Formula</label>
+          <label><input type="checkbox" name="m" value="Donor milk"> Donor milk</label>
+          <label><input type="checkbox" name="m" value="Combination feeding"> Combination</label>
+        </div>
+      </fieldset>
+
+      <label>Feeds per day, on average
+        <input id="feeds" type="number" min="1" max="20" step="1" value="8">
+        <small>Newborns often feed 8 to 12 times a day.</small>
+      </label>
+      <label>Minutes per feed, on average
+        <input id="mins" type="number" min="1" max="120" step="1" value="25">
+        <small>Include warming, burping and settling.</small>
+      </label>
+      <label>Night feeds per night, on average
+        <input id="nights" type="number" min="0" max="10" step="1" value="2">
+      </label>
+      <label>Babies fed
+        <select id="babies"><option value="1">One</option><option value="2">Twins</option><option value="3">Triplets</option></select>
+      </label>
+      <label id="pumpRow">Pumping sessions per day
+        <input id="pumps" type="number" min="0" max="15" step="1" value="0">
+        <small>Leave at 0 if you didn't pump.</small>
+      </label>
+      <label>Minutes per pumping session
+        <input id="pmins" type="number" min="0" max="90" step="1" value="20">
+        <small>Include washing parts.</small>
+      </label>
+
+      <div class="full" style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+        <button class="primary" type="submit">Calculate my service</button>
+        <p class="note" id="err" role="alert"></p>
+      </div>
+      <p class="note full">Nothing you enter leaves this page. All figures are estimates based on what you enter and typical infant milk intake. They are a tribute, not a medical record.</p>
+    </form>
+  </div>
+
+  <section id="results" hidden aria-live="polite">
+    <div class="card" style="margin-top:28px">
+      <p class="caps" style="color:var(--gold-deep);margin:0 0 8px">Your ledger</p>
+      <h2 class="serif" id="rTitle">Your service, in numbers</h2>
+      <p class="sub" id="rSub"></p>
+      <div class="stats">
+        <div class="stat"><b id="sDays">0</b><span>days in office</span></div>
+        <div class="stat"><b id="sFeeds">0</b><span>feeds delivered</span></div>
+        <div class="stat"><b id="sHours">0</b><span>hours of service</span></div>
+        <div class="stat"><b id="sNights">0</b><span>night shifts worked</span></div>
+        <div class="stat"><b id="sLitres">0</b><span>litres of nourishment served</span></div>
+        <div class="stat" id="pumpStat" hidden><b id="sPump">0</b><span>hours at the pump</span></div>
+      </div>
+      <p class="note" id="rEquiv"></p>
+    </div>
+
+    <div class="card cert-card" style="margin-top:28px">
+      <p class="caps" style="color:var(--gold-deep);margin:0 0 8px">Your certificate</p>
+      <h2 class="serif">Certificate of Service</h2>
+      <p class="sub">Print it, save it as a PDF, or frame it. You earned it.</p>
+      <div class="cert-wrap">
+        <div class="cert" id="cert">
+          <div>
+            <div class="c-org">The Chief Nourishment Office</div>
+            <div class="c-title">Certificate of Service</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center">
+            <div class="c-body">This certifies that</div>
+            <div class="c-name" id="cName">Your Name</div>
+            <div class="c-body" id="cBody">has faithfully served as</div>
+            <div class="c-role" style="margin-top:1cqw">Chief Nourishment Officer</div>
+            <div class="c-ledger">
+              <div><b id="cFeeds">0</b>feeds</div>
+              <div><b id="cHours">0</b>hours of service</div>
+              <div><b id="cLitres">0</b>litres served</div>
+            </div>
+          </div>
+          <div class="c-foot">
+            <div class="c-sign" id="cDate">Date of issue</div>
+            <svg class="c-seal" viewBox="0 0 200 200" aria-hidden="true">
+              <defs><path id="ring" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/></defs>
+              <circle cx="100" cy="100" r="96" fill="#C7A66A"/>
+              <circle cx="100" cy="100" r="88" fill="none" stroke="#FFFCF6" stroke-width="1.2"/>
+              <circle cx="100" cy="100" r="56" fill="none" stroke="#FFFCF6" stroke-width="1.2"/>
+              <text font-family="DM Sans, sans-serif" font-size="11.5" font-weight="700" fill="#3A1D29"><textPath href="#ring" startOffset="0" textLength="440" lengthAdjust="spacing">THE CHIEF NOURISHMENT OFFICE · EVERY FEED COUNTS ·</textPath></text>
+              <text x="100" y="96" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="30" fill="#3A1D29">CNO</text>
+              <text x="100" y="120" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="10" font-weight="700" letter-spacing="2.5" fill="#3A1D29">EST. 2027</text>
+            </svg>
+            <div class="c-sign">The Board of Nourishment</div>
+          </div>
+          <div class="c-motto">Every feed counts. · chiefnourishmentoffice.com</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" type="button" id="print">Print or save as PDF</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:28px">
+      <p class="caps" style="color:var(--gold-deep);margin:0 0 8px">For your CV</p>
+      <h2 class="serif">Add it to LinkedIn</h2>
+      <p class="sub">Copy this into the Experience section of your LinkedIn profile. Title: <strong>Chief Nourishment Officer</strong>. Company: <strong>Chief Nourishment Office</strong>.</p>
+      <textarea id="li" aria-label="LinkedIn experience text"></textarea>
+      <div class="actions">
+        <button class="primary" type="button" id="copy">Copy text</button>
+        <span class="copied" id="copied" hidden>Copied</span>
+      </div>
+    </div>
+
+    <div class="nectarr">
+      <div>
+        <h2 class="serif">Still in office? Nectarr keeps count for you.</h2>
+        <p>A feeding companion app, in the making, that logs every feed and tells you how many others are up with you right now.</p>
+      </div>
+      <a href="https://mothernest.co/nectarr">Join the Nectarr waitlist</a>
+    </div>
+  </section>
+</main>
+
+<footer>The Chief Nourishment Office is a sister project to <a href="https://mothernest.co/nectarr">Nectarr</a>, brought to you by MotherNest.</footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var iso = function (d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  var nice = function (d) { return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); };
+  var monthYear = function (d) { return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }); };
+  $('end').max = iso(today); $('start').max = iso(today);
+
+  $('ongoing').addEventListener('change', function () { $('end').disabled = this.checked; if (this.checked) $('end').value = ''; });
+
+  // Typical infant milk intake (litres per day) by age: an estimate.
+  function litresFor(startDate, days) {
+    var total = 0;
+    for (var i = 0; i < days; i++) {
+      var age = i; // days since start of service (assumes service began near birth)
+      total += age < 180 ? 0.75 : age < 365 ? 0.6 : 0.4;
+    }
+    return total;
+  }
+
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var err = $('err'); err.textContent = '';
+    var name = $('name').value.trim();
+    var s = $('start').value ? new Date($('start').value + 'T00:00:00') : null;
+    var ongoing = $('ongoing').checked;
+    var en = ongoing ? today : ($('end').value ? new Date($('end').value + 'T00:00:00') : null);
+    if (!name) { err.textContent = 'Please add your name for the certificate.'; $('name').focus(); return; }
+    if (!s) { err.textContent = 'Please add the date you started.'; $('start').focus(); return; }
+    if (!en) { err.textContent = 'Please add an end date, or tick "Still in office".'; $('end').focus(); return; }
+    if (en < s) { err.textContent = 'The end date comes before the start date.'; return; }
+
+    var days = Math.round((en - s) / 86400000) + 1;
+    var babies = +$('babies').value || 1;
+    var feedsPerDay = Math.max(0, +$('feeds').value || 0);
+    var mins = Math.max(0, +$('mins').value || 0);
+    var nightsPer = Math.max(0, +$('nights').value || 0);
+    var pumps = Math.max(0, +$('pumps').value || 0);
+    var pmins = Math.max(0, +$('pmins').value || 0);
+    var methods = Array.prototype.slice.call(document.querySelectorAll('input[name=m]:checked')).map(function (x) { return x.value; });
+
+    var feeds = days * feedsPerDay * babies;
+    var feedHours = days * feedsPerDay * mins / 60 * (babies > 1 ? 1 + 0.6 * (babies - 1) : 1);
+    var pumpHours = days * pumps * pmins / 60;
+    var hours = feedHours + pumpHours;
+    var nightShifts = nightsPer > 0 ? days : 0;
+    var nightFeeds = days * nightsPer;
+    var litres = litresFor(s, days) * babies;
+
+    $('sDays').textContent = fmt(days);
+    $('sFeeds').textContent = fmt(feeds);
+    $('sHours').textContent = fmt(hours);
+    $('sNights').textContent = fmt(nightShifts);
+    $('sLitres').textContent = fmt(litres);
+    $('pumpStat').hidden = pumpHours <= 0;
+    $('sPump').textContent = fmt(pumpHours);
+
+    var first = name.split(/\s+/)[0];
+    $('rTitle').textContent = 'Thank you for your service, ' + first + '.';
+    $('rSub').textContent = 'In office from ' + nice(s) + (ongoing ? ' to today, and counting.' : ' to ' + nice(en) + '.');
+    var weeks = hours / 40;
+    $('rEquiv').textContent = hours >= 40
+      ? 'That is about ' + fmt(weeks) + ' full-time 40-hour working ' + (Math.round(weeks) === 1 ? 'week' : 'weeks') + (nightFeeds ? ', including roughly ' + fmt(nightFeeds) + ' feeds between dusk and dawn.' : '.')
+      : (nightFeeds ? 'Including roughly ' + fmt(nightFeeds) + ' feeds between dusk and dawn.' : '');
+
+    $('cName').textContent = name;
+    $('cBody').textContent = (ongoing ? 'has faithfully served since ' + nice(s) + ' as' : 'has faithfully served from ' + nice(s) + ' to ' + nice(en) + ' as');
+    $('cFeeds').textContent = fmt(feeds);
+    $('cHours').textContent = fmt(hours);
+    $('cLitres').textContent = fmt(litres);
+    $('cDate').textContent = 'Issued ' + nice(today);
+
+    var methodLine = methods.length ? methods.join(', ') : 'Breast, bottle or both';
+    $('li').value =
+      'Chief Nourishment Officer\n' +
+      'Chief Nourishment Office · Full-time\n' +
+      monthYear(s) + ' – ' + (ongoing ? 'Present' : monthYear(en)) + '\n\n' +
+      'Led a round-the-clock nourishment operation supporting the growth and development of ' + (babies > 1 ? babies + ' small but highly demanding stakeholders' : 'one small but highly demanding stakeholder') + '.\n\n' +
+      '• Delivered an estimated ' + fmt(feeds) + ' feeds and ' + fmt(litres) + ' litres of nourishment over ' + fmt(days) + ' days\n' +
+      '• Logged roughly ' + fmt(hours) + ' hours of direct service' + (pumpHours > 0 ? ', including ' + fmt(pumpHours) + ' hours at the pump' : '') + '\n' +
+      (nightFeeds ? '• Covered approximately ' + fmt(nightFeeds) + ' night shifts with no handover and minimal sleep\n' : '') +
+      '• Managed supply, logistics and scheduling in a highly dynamic environment\n' +
+      '• Methods: ' + methodLine + '\n\n' +
+      'Skills: Endurance · Logistics · Crisis response · Stakeholder management · Patience\n\n' +
+      'Certified by the Chief Nourishment Office. Every feed counts.\nCalculate your own service: chiefnourishmentoffice.com';
+
+    $('results').hidden = false;
+    $('rTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  $('print').addEventListener('click', function () { window.print(); });
+  $('copy').addEventListener('click', function () {
+    var t = $('li');
+    var done = function () { $('copied').hidden = false; setTimeout(function () { $('copied').hidden = true; }, 2000); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t.value).then(done, function () { t.select(); try { document.execCommand('copy'); done(); } catch (e) {} });
+    } else { t.select(); try { document.execCommand('copy'); done(); } catch (e) {} }
+  });
+})();
+</script>
+</body>
+</html>
